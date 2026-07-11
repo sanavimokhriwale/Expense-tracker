@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ledger — Smart Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F4EC;
+    --paper-line:#DAD4BE;
+    --ink:#22301F;
+    --ink-soft:#5B6456;
+    --healthy:#3F6E52;
+    --warning:#B87A2E;
+    --danger:#AA4234;
+    --card:#FFFEF9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    padding:40px 20px 80px;
+    background:var(--paper);
+    background-image: repeating-linear-gradient(var(--paper) 0px, var(--paper) 37px, var(--paper-line) 38px);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+  }
+  .sheet{
+    width:100%;
+    max-width:620px;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:16px;
+    margin-bottom:24px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:32px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+  .seal{
+    width:74px;height:74px;border-radius:50%;
+    border:2px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--card);
+    flex-shrink:0;
+  }
+  .seal .score{font-size:22px;font-weight:600;line-height:1;}
+  .seal .label{font-size:8px;letter-spacing:0.06em;color:var(--ink-soft);margin-top:2px;}
+
+  .setup{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:4px;
+    padding:16px;
+    margin-bottom:24px;
+    display:flex;
+    gap:10px;
+    align-items:flex-end;
+    flex-wrap:wrap;
+  }
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;}
+  input,select{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid var(--paper-line);
+    border-radius:3px;
+    background:#fff;
+    color:var(--ink);
+  }
+  input:focus,select:focus,button:focus-visible{
+    outline:2px solid var(--healthy);
+    outline-offset:1px;
+  }
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:9px 16px;
+    border:none;
+    border-radius:3px;
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+  }
+  button:hover{background:var(--healthy);}
+  button.ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--paper-line);
+    font-weight:500;
+  }
+  button.ghost:hover{background:transparent;color:var(--danger);border-color:var(--danger);}
+
+  .balance-row{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    margin-bottom:18px;
+    padding:0 2px;
+  }
+  .balance-row .amt{font-weight:600;}
+  .balance-row .amt.neg{color:var(--danger);}
+
+  .bars{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:28px;
+  }
+  .bar-row{display:flex;align-items:center;gap:10px;}
+  .bar-name{width:78px;font-size:12px;color:var(--ink-soft);}
+  .bar-track{flex:1;height:8px;background:var(--paper-line);border-radius:4px;overflow:hidden;position:relative;}
+  .bar-fill{height:100%;border-radius:4px;transition:width .4s ease;}
+  .bar-target{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);}
+  .bar-pct{width:42px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+
+  .entries{list-style:none;margin:0;padding:0;}
+  .entry{
+    display:grid;
+    grid-template-columns:1fr auto auto auto;
+    align-items:center;
+    gap:12px;
+    padding:10px 2px;
+    border-bottom:1px solid var(--paper-line);
+    font-size:14px;
+  }
+  .entry .note{font-weight:500;}
+  .entry .tag{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    padding:2px 7px;
+    border-radius:10px;
+    color:#fff;
+    justify-self:start;
+  }
+  .tag.needs{background:var(--healthy);}
+  .tag.wants{background:var(--warning);}
+  .tag.savings{background:#4C6C93;}
+  .entry .amt{font-family:'IBM Plex Mono',monospace;text-align:right;}
+  .entry .del{
+    background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:13px;padding:2px 6px;
+  }
+  .entry .del:hover{color:var(--danger);}
+
+  .empty{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:30px 0;
+    font-style:italic;
+  }
+
+  .note-strip{
+    margin-top:28px;
+    font-size:12px;
+    color:var(--ink-soft);
+    border-top:1px dashed var(--paper-line);
+    padding-top:12px;
+    line-height:1.5;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bar-fill{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div>
+      <h1>Ledger</h1>
+      <div class="sub">Smart Expense Tracker — Needs / Wants / Savings health</div>
+    </div>
+    <div class="seal">
+      <div class="score" id="scoreVal">—</div>
+      <div class="label">HEALTH</div>
+    </div>
+  </header>
+
+  <div class="setup">
+    <div class="field">
+      <label for="income">Monthly income</label>
+      <input type="number" id="income" placeholder="0" min="0">
+    </div>
+    <div class="field">
+      <label for="note">Expense</label>
+      <input type="text" id="note" placeholder="e.g. Groceries">
+    </div>
+    <div class="field">
+      <label for="amount">Amount</label>
+      <input type="number" id="amount" placeholder="0" min="0">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="needs">Needs</option>
+        <option value="wants">Wants</option>
+        <option value="savings">Savings</option>
+      </select>
+    </div>
+    <button onclick="addEntry()">Add</button>
+  </div>
+
+  <div class="balance-row">
+    <span>Remaining this month</span>
+    <span class="amt" id="remaining">₹0</span>
+  </div>
+
+  <div class="bars" id="bars"></div>
+
+  <ul class="entries" id="entries"></ul>
+  <div class="empty" id="emptyMsg">No entries yet — add your first expense above.</div>
+
+  <div class="note-strip">
+    Health score compares your actual Needs/Wants/Savings split against the 50/30/20 rule.
+    The tick mark on each bar shows the ideal target. This session resets on reload —
+    it's a working demo, not a database.
+  </div>
+</div>
+
+<script>
+let income = 0;
+let entries = []; // {id, note, amount, category}
+
+const TARGET = { needs: 50, wants: 30, savings: 20 };
+const COLORS = { needs: 'var(--healthy)', wants: 'var(--warning)', savings: '#4C6C93' };
+
+document.getElementById('income').addEventListener('input', e => {
+  income = parseFloat(e.target.value) || 0;
+  render();
+});
+
+function addEntry(){
+  const noteEl = document.getElementById('note');
+  const amtEl = document.getElementById('amount');
+  const catEl = document.getElementById('category');
+  const note = noteEl.value.trim();
+  const amount = parseFloat(amtEl.value);
+  if(!note || !amount || amount <= 0){
+    amtEl.style.outline = '2px solid var(--danger)';
+    setTimeout(()=> amtEl.style.outline = '', 900);
+    return;
+  }
+  entries.unshift({ id: Date.now(), note, amount, category: catEl.value });
+  noteEl.value = '';
+  amtEl.value = '';
+  noteEl.focus();
+  render();
+}
+
+function removeEntry(id){
+  entries = entries.filter(e => e.id !== id);
+  render();
+}
+
+function computeTotals(){
+  const totals = { needs: 0, wants: 0, savings: 0 };
+  entries.forEach(e => totals[e.category] += e.amount);
+  return totals;
+}
+
+function computeHealthScore(totals){
+  const spent = totals.needs + totals.wants + totals.savings;
+  if(spent === 0) return null;
+  const actualPct = {
+    needs: (totals.needs / spent) * 100,
+    wants: (totals.wants / spent) * 100,
+    savings: (totals.savings / spent) * 100,
+  };
+  const deviation = Math.abs(actualPct.needs - TARGET.needs)
+                   + Math.abs(actualPct.wants - TARGET.wants)
+                   + Math.abs(actualPct.savings - TARGET.savings);
+  // max possible total deviation is 200 (completely opposite allocation)
+  const score = Math.max(0, Math.round(100 - (deviation / 2)));
+  return score;
+}
+
+function render(){
+  const totals = computeTotals();
+  const spent = totals.needs + totals.wants + totals.savings;
+  const remaining = income - spent;
+
+  const remEl = document.getElementById('remaining');
+  remEl.textContent = formatCurrency(remaining);
+  remEl.classList.toggle('neg', remaining < 0);
+
+  const score = computeHealthScore(totals);
+  const scoreEl = document.getElementById('scoreVal');
+  const sealEl = document.querySelector('.seal');
+  if(score === null){
+    scoreEl.textContent = '—';
+    sealEl.style.borderColor = 'var(--ink)';
+  } else {
+    scoreEl.textContent = score;
+    sealEl.style.borderColor = score >= 75 ? 'var(--healthy)' : score >= 45 ? 'var(--warning)' : 'var(--danger)';
+    scoreEl.style.color = sealEl.style.borderColor;
+  }
+
+  const barsEl = document.getElementById('bars');
+  barsEl.innerHTML = '';
+  ['needs','wants','savings'].forEach(cat => {
+    const pct = spent > 0 ? (totals[cat] / spent) * 100 : 0;
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-name">${cat[0].toUpperCase()+cat.slice(1)}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${COLORS[cat]}"></div>
+        <div class="bar-target" style="left:${TARGET[cat]}%"></div>
+      </div>
+      <div class="bar-pct">${pct.toFixed(0)}%</div>
+    `;
+    barsEl.appendChild(row);
+  });
+
+  const listEl = document.getElementById('entries');
+  const emptyEl = document.getElementById('emptyMsg');
+  listEl.innerHTML = '';
+  emptyEl.style.display = entries.length ? 'none' : 'block';
+  entries.forEach(e => {
+    const li = document.createElement('li');
+    li.className = 'entry';
+    li.innerHTML = `
+      <span class="note">${escapeHtml(e.note)}</span>
+      <span class="tag ${e.category}">${e.category}</span>
+      <span class="amt">${formatCurrency(e.amount)}</span>
+      <button class="del" onclick="removeEntry(${e.id})" aria-label="Delete entry">✕</button>
+    `;
+    listEl.appendChild(li);
+  });
+}
+
+function formatCurrency(n){
+  const sign = n < 0 ? '-' : '';
+  return sign + '₹' + Math.abs(n).toLocaleString('en-IN', {maximumFractionDigits:0});
+}
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+render();
+</script>
+</body>
+</html>
